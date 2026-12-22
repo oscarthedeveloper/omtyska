@@ -448,7 +448,7 @@ export default function KasusdrillenPage() {
         {/* Overall Exercise Feedback */}
         {feedback && (
           <div
-            className={`${styles.overallFeedback} ${
+            role="status" className={`${styles.overallFeedback} ${
               feedback.isFullyCorrect ? styles.feedbackSuccess : styles.feedbackPartial
             }`}
           >

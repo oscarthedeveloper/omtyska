@@ -169,3 +169,12 @@
   }
 }
 @media(max-width:560px){.quiz{margin-left:0;margin-right:0;padding:22px 18px}.topline{flex-wrap:wrap}.option{min-width:0;overflow-wrap:anywhere}}
+@keyframes question { from { opacity:.5; translate:0 4px } to {opacity:1; translate:0 0} }
+.prompt,.resultScore { animation:question var(--move) var(--enter) }
+.topline { position:relative }
+.topline::after {
+  content:''; position:absolute; inset:auto 0 -3px; height:1px; background:var(--brand);
+  transform-origin:left; transform:scaleX(var(--done,1)); transition:transform var(--move) var(--enter)
+}
+.optionCorrect .optionLetter { animation:question var(--move) var(--enter) }
+.optionWrong { transition:border-color var(--quick), background-color var(--quick) }

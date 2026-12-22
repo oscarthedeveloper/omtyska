@@ -16,3 +16,57 @@
 /* Keep the complete engraving visible and let its pale paper merge with the portal. */
 .plate img{height:100%;width:100%;object-fit:contain;left:0;top:0;mix-blend-mode:darken}
 @media(max-width:760px){.plate img{width:100%;left:0;top:0}}
+
+@keyframes imprint {
+  from { clip-path: inset(0 100% 0 0) }
+  to { clip-path: inset(0) }
+}
+@keyframes engraving {
+  from { opacity:.15; clip-path: inset(0 0 24% 0); filter:contrast(.82) }
+  to { opacity:1; clip-path: inset(0); filter:contrast(1) }
+}
+@keyframes settle {
+  from { translate:0 7px; opacity:.5 }
+  to { translate:0 0; opacity:1 }
+}
+@media (prefers-reduced-motion:no-preference) {
+  :global(html[data-intro]) .portal { position:relative; border-top-color:transparent }
+  :global(html[data-intro]) .portal::before {
+    content:''; position:absolute; inset:-1px 0 auto; border-top:1px solid var(--brand);
+    pointer-events:none; animation:imprint 350ms var(--enter) both;
+  }
+  :global(html[data-intro]) .intro h1 { animation:settle 390ms var(--enter) 60ms both }
+  :global(html[data-intro]) .intro em { animation:imprint 390ms var(--enter) 130ms both }
+  :global(html[data-intro]) .plate img { animation:engraving 470ms var(--enter) 150ms both }
+  :global(html[data-intro]) .destination { animation:settle 330ms var(--enter) 190ms both }
+  :global(html[data-intro]) .destination:nth-child(2) { animation-delay:240ms }
+  :global(html[data-intro]) .destination:nth-child(3) { animation-delay:290ms }
+  :global(html[data-intro]) .destination:nth-child(4) { animation-delay:340ms }
+  .destination:active { scale:.989 }
+  .destination:is(:hover,:focus-visible) .entryTop span:last-child,
+  .subjects a:is(:hover,:focus-visible) span:last-child,
+  .tools a:is(:hover,:focus-visible) h3 span { translate:3px -3px }
+}
+.destination,.subjects a,.tools a { transition:background-color var(--move), color var(--quick), scale 90ms }
+.entryTop span,.subjects a span:last-child,.tools h3 span { display:inline-block; transition:translate var(--move) var(--enter) }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .plate img { translate:var(--dx,0px) var(--dy,0px); transition:translate 420ms var(--enter),filter var(--reveal) }
+  .frontispiece:hover img { filter:contrast(1.055) }
+  .destination { position:relative }
+  .destination::after {
+    content:''; position:absolute; inset:0; pointer-events:none; opacity:0;
+    background:radial-gradient(220px circle at var(--spot,50% 50%),#fff3,transparent);
+    transition:opacity var(--move);
+  }
+  .destination:hover::after { opacity:1 }
+}
+@media(max-width:760px) {
+  .destination,.frontispiece,.tools>a,.entryTop h2 { min-width:0; overflow-wrap:anywhere }
+  .destinations,.tools { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:400px) {
+  .destination { padding:18px 10px }
+  .entryTop { gap:4px }
+  .entryTop h2 { font-size:clamp(15px,4.4vw,18px) }
+  .intro h1 { font-size:clamp(35px,10.8vw,44px) }
+}

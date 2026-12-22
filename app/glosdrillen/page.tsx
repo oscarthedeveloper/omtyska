@@ -183,7 +183,7 @@ export default function GlosdrillenPage() {
         </div>
 
         {feedback !== null && (
-          <div
+          <div role="status"
             style={{
               padding: '12px 16px',
               borderRadius: 'var(--r-md)',

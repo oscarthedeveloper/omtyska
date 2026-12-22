@@ -1,8 +1,10 @@
+import ReadingMotion from '@/components/ReadingMotion';
 import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { siteConfig } from '@/site.config';
 import './globals.css';
+import './motion.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -62,7 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var m=localStorage.getItem('omtyska_grammar_mode');if(m==='rigoros'){document.documentElement.setAttribute('data-grammar-mode','rigoros');}}catch(e){}})();`,
+            __html: `(function(){try{if(location.pathname==='/'&&!location.hash&&!sessionStorage.getItem('ot:intro')){document.documentElement.dataset.intro='yes';sessionStorage.setItem('ot:intro','1')} }catch(e){}try{var m=localStorage.getItem('omtyska_grammar_mode');if(m==='rigoros'){document.documentElement.setAttribute('data-grammar-mode','rigoros');}}catch(e){}})();`,
           }}
         />
       </head>
@@ -71,6 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Hoppa till innehållet
         </a>
         <Navbar />
+        <ReadingMotion />
         <div id="innehall">{children}</div>
         <Footer />
       </body>

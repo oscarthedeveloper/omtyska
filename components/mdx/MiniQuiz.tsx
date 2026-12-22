@@ -1,5 +1,6 @@
 'use client';
 
+import AnimatedNumber from '@/components/AnimatedNumber';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useId, useState } from 'react';
@@ -87,7 +88,7 @@ export default function MiniQuiz({
   if (finished) {
     const passed = score >= Math.ceil(questions.length * 0.7);
     return (
-      <section className={styles.quiz} aria-labelledby={questionId}>
+      <section key={index} className={styles.quiz} aria-labelledby={questionId}>
         <div className={styles.topline}>
           <p className={styles.eyebrow} id={questionId}>
             Resultat · {title}
@@ -95,7 +96,7 @@ export default function MiniQuiz({
         </div>
 
         <p className={styles.resultScore}>
-          {score} av {questions.length} rätt
+          <AnimatedNumber value={score} /> av {questions.length} rätt
         </p>
 
         <p className={styles.resultText}>
@@ -137,8 +138,8 @@ export default function MiniQuiz({
   }
 
   return (
-    <section className={styles.quiz} aria-labelledby={questionId}>
-      <div className={styles.topline}>
+    <section key={index} className={styles.quiz} aria-labelledby={questionId}>
+      <div className={styles.topline} style={{'--done': (index + Number(selected !== null))/questions.length} as React.CSSProperties}>
         <p className={styles.eyebrow} id={questionId}>
           {title}
         </p>

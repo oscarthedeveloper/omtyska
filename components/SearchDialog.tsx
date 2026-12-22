@@ -1,7 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useIndicator } from './useIndicator';
+import { useLayoutEffect, useMemo, useEffect, useRef, useState } from 'react';
 import { useGrammarMode } from '@/lib/grammar-mode';
 import styles from './SearchDialog.module.css';
 
@@ -20,6 +22,16 @@ type SearchRecord = {
   r?: boolean; // rigorous
 };
 
+let pending: Promise<SearchRecord[]> | undefined;
+export function loadIndex() {
+  return pending ??= fetch('/search-index.json')
+    .then(r => {
+      if (!r.ok) throw new Error(String(r.status));
+      return r.json() as Promise<SearchRecord[]>;
+    })
+    .catch(error => { pending = undefined; throw error; });
+}
+
 type Hit = SearchRecord & { score: number; excerpt: string };
 
 function fold(s: string) {
@@ -27,6 +39,13 @@ function fold(s: string) {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase();
+}
+
+function Match({ text, query }: { text: string; query: string }) {
+  const term = query.trim().split(/\s+/)[0];
+  const i = fold(text).indexOf(fold(term));
+  if (!term || i < 0) return <>{text}</>;
+  return <>{text.slice(0,i)}<mark>{text.slice(i,i+term.length)}</mark>{text.slice(i+term.length)}</>;
 }
 
 function excerptAround(body: string, term: string) {
@@ -101,13 +120,14 @@ export default function SearchDialog({
   const [active, setActive] = useState(0);
   const [failed, setFailed] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const positions = useRef(new Map<string, number>());
+  const router = useRouter();
   const [mode] = useGrammarMode();
 
   useEffect(() => {
     if (!open || records || failed) return;
     let cancelled = false;
-    fetch('/search-index.json')
-      .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+    loadIndex()
       .then(data => {
         if (!cancelled) setRecords(data as SearchRecord[]);
       })
@@ -123,21 +143,50 @@ export default function SearchDialog({
     if (open) {
       const originalOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
-      const t = window.setTimeout(() => inputRef.current?.focus(), 40);
+      const previous = document.activeElement as HTMLElement | null;
+      inputRef.current?.focus({preventScroll:true});
       return () => {
         document.body.style.overflow = originalOverflow;
-        window.clearTimeout(t);
+        previous?.focus({preventScroll:true});
       };
     }
+    setFailed(false);
     setQuery('');
     setActive(0);
   }, [open]);
 
-  const hits = records && query.trim() ? search(records, query, mode) : [];
+  const hits = useMemo(() => records && query.trim() ? search(records, query, mode) : [], [records,query,mode]);
+  const list = useIndicator<HTMLDivElement>('a', '[aria-selected=true]', hits[active]);
+  useLayoutEffect(() => {
+    const next = new Map<string,number>();
+    if (list.current) {
+      const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      for (const link of list.current.querySelectorAll('a')) {
+        const y = link.offsetTop;
+        const old = positions.current.get(link.href);
+        next.set(link.href, y);
+        if (animate && old !== undefined && y !== old) {
+          const dy = Math.max(-18, Math.min(18,old-y));
+          link.animate([{translate:'0 '+dy+'px'},{translate:'0 0'}],{duration:160,easing:'ease-out'});
+        }
+      }
+    }
+    positions.current = next;
+  }, [hits, list]);
+  useEffect(() => {
+    list.current?.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest',behavior:'instant'});
+  }, [active, hits, list]);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if (!open) return;
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const field = inputRef.current;
+        if (field === document.activeElement) field?.parentElement?.querySelector('button')?.focus();
+        else field?.focus();
+        return;
+      }
       if (e.key === 'Escape') {
         e.preventDefault();
         onClose();
@@ -147,9 +196,9 @@ export default function SearchDialog({
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         setActive(prev => (hits.length > 0 ? (prev - 1 + hits.length) % hits.length : 0));
-      } else if (e.key === 'Enter' && hits[active]) {
+      } else if (e.key === 'Enter' && !e.isComposing && e.target === inputRef.current && hits[active]) {
         e.preventDefault();
-        window.location.href = hits[active].h;
+        router.push(hits[active].h);
         onClose();
       }
     }
@@ -179,21 +228,25 @@ export default function SearchDialog({
             }}
             placeholder="Sök på svenska eller tyska (t.ex. dativ, V2, weil, dem/den)..."
             className={styles.input}
-            aria-autocomplete="list"
+            aria-autocomplete="list" role="combobox" aria-label="Sök" aria-expanded="true"
+            aria-controls="ot-results" aria-activedescendant={hits[active] ? 'ot-hit-'+active : undefined}
           />
           <button type="button" onClick={onClose} className={styles.close}>
             Stäng (Esc)
           </button>
         </div>
 
-        <div className={styles.results} role="listbox">
-          {query.trim().length > 0 && hits.length === 0 && (
+        <div ref={list} data-track="items" id="ot-results" className={styles.results} role="listbox" aria-label="Sökresultat" aria-busy={!records && !failed}>
+          {!records && !failed && <div className={styles.loading} aria-label="Laddar sökindex" />}
+          {failed && <p role="alert" className={styles.empty}>Sökindexet kunde inte laddas.</p>}
+          {records && query.trim().length > 0 && hits.length === 0 && (
             <p className={styles.empty}>Inga träffar för &rdquo;{query}&rdquo;.</p>
           )}
 
           {hits.map((hit, idx) => (
             <Link
-              key={hit.h + idx}
+              key={hit.h} id={'ot-hit-'+idx} tabIndex={-1}
+              onPointerMove={e => { if (e.pointerType === 'mouse' && idx !== active) setActive(idx); }}
               href={hit.h}
               onClick={onClose}
               className={`${styles.hit} ${idx === active ? styles.hitActive : ''}`}
@@ -204,8 +257,8 @@ export default function SearchDialog({
                 <span>{hit.c}</span>
                 {hit.id && <span>[{hit.id}]</span>}
               </div>
-              <div className={styles.hitTitle}>{mode === 'lattsam' && hit.tl ? hit.tl : hit.t}</div>
-              {hit.excerpt && <div className={styles.hitExcerpt}>{hit.excerpt}</div>}
+              <div className={styles.hitTitle}><Match text={mode === 'lattsam' && hit.tl ? hit.tl : hit.t} query={query} /></div>
+              {hit.excerpt && <div className={styles.hitExcerpt}><Match text={hit.excerpt} query={query} /></div>}
             </Link>
           ))}
         </div>

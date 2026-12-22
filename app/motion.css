@@ -1,0 +1,54 @@
+:root {
+  --quick: 140ms;
+  --move: 220ms;
+  --reveal: 320ms;
+  --enter: cubic-bezier(.16,1,.3,1);
+  --flow: cubic-bezier(.2,0,0,1);
+  --wash: color-mix(in srgb, var(--brand) 8%, transparent);
+}
+@keyframes rise {
+  from { opacity: .35; translate: 0 5px }
+  to { opacity: 1; translate: 0 0 }
+}
+@keyframes focus-section {
+  from { background-color: var(--wash) }
+  to { background-color: transparent }
+}
+.mdxContent :is(th,td) { transition: box-shadow var(--quick) var(--flow) }
+.mdxContent [data-axis] { box-shadow: inset 0 0 0 100vmax var(--wash) }
+.mdxContent [data-axis=both] { box-shadow: inset 0 0 0 100vmax color-mix(in srgb,var(--brand) 17%,transparent) }
+.mdxContent :is(h2,h3,h4):target { animation: focus-section 1.1s ease-out }
+#innehall button:enabled { transition: background-color var(--quick), color var(--quick), border-color var(--quick), scale 90ms var(--flow) }
+#innehall :is(button:enabled,.pillButton):active { scale: .975 }
+#innehall :is([role=status], [aria-live=polite], .motion-feedback):not(:empty) { animation: rise var(--move) var(--enter) }
+#innehall :is(input,select) { transition: border-color var(--quick), box-shadow var(--quick), background-color var(--quick) }
+#innehall :is(input,select):focus-visible { box-shadow: 0 0 0 4px var(--wash) }
+@media (max-width: 600px) {
+  .mdxContent { overflow-wrap: anywhere }
+  .mdxContent table { overflow-wrap: normal }
+  input[type=text],input[type=search],select { font-size: max(16px,1em) }
+}
+@media (prefers-reduced-motion: reduce) {
+  #innehall :is(button:enabled,.pillButton):active { scale: none }
+}
+[data-track] { position:relative; isolation:isolate }
+[data-track]::before {
+  content:''; position:absolute; pointer-events:none; z-index:-1;
+  top:0; left:0; width:var(--iw,0); height:var(--ih,0);
+  transform:translate(var(--ix,0px),var(--iy,0px));
+  opacity:0; background:var(--surface-soft);
+  transition:transform var(--move) var(--enter),width var(--move) var(--enter),
+    height var(--move) var(--enter),opacity var(--quick);
+}
+[data-track][data-pointing]::before { opacity:1 }
+[data-track=line]::before {
+  height:1px; background:var(--brand);
+  transform:translate(var(--ix,0px),calc(var(--iy,0px) + var(--ih,0px) - 1px));
+}
+[data-puzzle-cell][data-movable=true] span, [data-puzzle-cell] + span {
+  display:inline-block; animation:rise var(--move) var(--enter)
+}
+#innehall [aria-pressed=true]:not(:active) { box-shadow:inset 0 -2px currentColor }
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation-delay:0s !important; transition-delay:0s !important }
+}

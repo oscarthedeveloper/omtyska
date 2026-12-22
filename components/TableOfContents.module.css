@@ -55,3 +55,5 @@
     display: none;
   }
 }
+.link { transition:color var(--quick),box-shadow var(--move),background-color var(--move) }
+.link[aria-current] { color:var(--brand); background-color:var(--wash); box-shadow:-5px 0 var(--wash),-7px 0 var(--brand) }

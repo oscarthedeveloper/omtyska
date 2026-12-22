@@ -132,3 +132,17 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+@keyframes appear { from { opacity:0 } to { opacity:1 } }
+@keyframes open { from { opacity:.4; transform:translateY(-6px) scale(.98) } to { opacity:1; transform:none } }
+.overlay { backdrop-filter:blur(4px); animation:appear var(--quick) ease-out }
+.dialog { animation:open var(--move) var(--enter); max-height:76dvh }
+.input { min-width:0 }
+.results { overscroll-behavior:contain; min-height:0 }
+.hit { animation:appear var(--quick) ease-out }
+.results .hit:hover,.results .hitActive { background:transparent }
+.hitActive { box-shadow:inset 2px 0 var(--brand) }
+.loading { height:2px; background:var(--brand); transform-origin:left; animation:load 1s ease-in-out infinite alternate }
+@keyframes load { from { transform:scaleX(.08) } to { transform:scaleX(.92) } }
+.hit mark { background:var(--wash); color:var(--brand); box-shadow:inset 0 -1px var(--brand) }
+@media(max-width:600px) { .dialog { max-height:85dvh } }

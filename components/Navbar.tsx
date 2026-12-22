@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import SearchDialog from './SearchDialog';
+import { useIndicator } from './useIndicator';
+import SearchDialog, { loadIndex } from './SearchDialog';
 import { siteConfig } from '../site.config';
 import styles from './Navbar.module.css';
 
@@ -13,6 +14,9 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
 
+  const track = useIndicator<HTMLElement>('[data-primary]','.' + styles.linkActive, pathname);
+  const menu = useIndicator<HTMLDivElement>('a','a:focus-visible', toolsOpen);
+  const trigger = useRef<HTMLButtonElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const [navHeight, setNavHeight] = useState(71);
@@ -36,6 +40,7 @@ export default function Navbar() {
   // Keep mobile menu positioned exactly below the navbar header bar
   useEffect(() => {
     function measureHeight() {
+      if (window.innerWidth > 900) setMobileMenuOpen(false);
       if (innerRef.current) {
         const rect = innerRef.current.getBoundingClientRect();
         if (rect.height > 0) {
@@ -50,15 +55,21 @@ export default function Navbar() {
 
   useEffect(() => {
     function keydown(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); setSearchOpen(true); }
-      if (event.key === 'Escape') { setToolsOpen(false); setMobileMenuOpen(false); }
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); handleSearchOpen(); }
+      if (event.key === 'Escape') {
+        if (menu.current?.contains(document.activeElement)) trigger.current?.focus();
+        setToolsOpen(false); setMobileMenuOpen(false); }
     }
     function pointerdown(event: PointerEvent) {
       if (!navRef.current?.contains(event.target as Node)) setToolsOpen(false);
     }
+    const header = navRef.current;
+    function scroll() { header?.toggleAttribute('data-scrolled', window.scrollY > 8); }
+    scroll();
+    window.addEventListener('scroll', scroll, {passive:true});
     window.addEventListener('keydown', keydown);
     document.addEventListener('pointerdown', pointerdown);
-    return () => { window.removeEventListener('keydown', keydown); document.removeEventListener('pointerdown', pointerdown); };
+    return () => { window.removeEventListener('scroll', scroll); window.removeEventListener('keydown', keydown); document.removeEventListener('pointerdown', pointerdown); };
   }, []);
 
   function handleSearchOpen() {
@@ -76,18 +87,19 @@ export default function Navbar() {
               <span><span className={styles.brandName}>omtyska.se</span><span className={styles.brandTag}>Språk · Bildning · Kultur</span></span>
             </Link>
 
-            <nav className={styles.links} aria-label="Huvudmeny">
+            <nav ref={track} data-track="line" className={styles.links} aria-label="Huvudmeny">
               <Link
-                href="/grammatik"
-                className={pathname.startsWith('/grammatik') || pathname.startsWith('/docs') ? styles.linkActive : styles.link}
+                data-primary="" href="/grammatik"
+                className={pathname.startsWith('/grammatik') || pathname.startsWith('/docs') || pathname.startsWith('/mer/') ? styles.linkActive : styles.link}
               >
                 Grammatik
               </Link>
 
               <div
                 className={styles.dropdown}
-                onMouseEnter={() => setToolsOpen(true)}
-                onMouseLeave={() => setToolsOpen(false)}
+                onPointerEnter={e => { if (e.pointerType === 'mouse') setToolsOpen(true); }}
+                onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setToolsOpen(false); }}
+                onPointerLeave={() => { if (!menu.current?.contains(document.activeElement)) setToolsOpen(false); }}
               >
                 <button
                   type="button"
@@ -101,15 +113,29 @@ export default function Navbar() {
                       ? styles.linkActive
                       : styles.link
                   }
-                  onClick={() => setToolsOpen(prev => !prev)}
+                  ref={trigger} data-primary=""
+                  onKeyDown={e => {
+                    if (e.key !== 'ArrowDown') return;
+                    e.preventDefault();
+                    setToolsOpen(true);
+                    requestAnimationFrame(() => menu.current?.querySelector('a')?.focus());
+                  }}
+                  onClick={e => setToolsOpen(prev => e.detail && matchMedia('(hover:hover)').matches ? true : !prev)}
                   aria-expanded={toolsOpen}
                   aria-controls="ovningsmeny"
                 >
                   Öva <span className={styles.chevron} aria-hidden="true">▾</span>
                 </button>
 
-                {toolsOpen && (
-                  <div id="ovningsmeny" className={styles.dropdownMenu}>
+                <div ref={menu} data-track="items" inert={!toolsOpen} data-open={toolsOpen}
+                    onKeyDown={e => {
+                      if (!['ArrowDown','ArrowUp'].includes(e.key)) return;
+                      e.preventDefault();
+                      const links = Array.from(e.currentTarget.querySelectorAll('a'));
+                      const i = links.indexOf(document.activeElement as HTMLAnchorElement);
+                      links[(i + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length]?.focus();
+                    }}
+                    id="ovningsmeny" className={styles.dropdownMenu}>
                     <Link href="/ovningar" onClick={() => setToolsOpen(false)}><strong>Alla övningar →</strong></Link>
                     {siteConfig.tools.map(tool => (
                       <Link
@@ -124,18 +150,17 @@ export default function Navbar() {
                       </Link>
                     ))}
                   </div>
-                )}
               </div>
 
               <Link
-                href="/larstig"
+                data-primary="" href="/larstig"
                 className={pathname.startsWith('/larstig') ? styles.linkActive : styles.link}
               >
                 Lärstigen
               </Link>
 
               <Link
-                href="/blog"
+                data-primary="" href="/blog"
                 className={pathname.startsWith('/blog') ? styles.linkActive : styles.link}
               >
                 Anteckningar
@@ -147,6 +172,8 @@ export default function Navbar() {
             <button
               type="button"
               className={styles.searchBtn}
+              onPointerEnter={() => void loadIndex().catch(() => {})}
+              onFocus={() => void loadIndex().catch(() => {})}
               onClick={handleSearchOpen}
               aria-label="Öppna sökning"
               title="Sök (Cmd+K)"

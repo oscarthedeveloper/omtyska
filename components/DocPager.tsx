@@ -36,7 +36,7 @@ export default function DocPager({
     >
       {previous ? (
         <Link
-          href={previous.href}
+          data-turn="-1" href={previous.href}
           style={{
             display: 'flex',
             flexDirection: 'column',
@@ -59,7 +59,7 @@ export default function DocPager({
 
       {next && (
         <Link
-          href={next.href}
+          data-turn="1" href={next.href}
           style={{
             display: 'flex',
             flexDirection: 'column',

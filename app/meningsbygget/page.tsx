@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, useLayoutEffect, useRef } from 'react';
 import { SYNTAX_EXERCISES } from '@/data/syntax-exercises';
 import { checkSentenceOrder } from '@/lib/answering-policy';
 import { scheduleRepetition } from '@/lib/storage';
@@ -38,9 +38,27 @@ export default function MeningsbyggetPage() {
     setFeedback(null);
   }
 
+  const list = useRef<HTMLOListElement>(null);
+  const oldPositions = useRef(new Map<Element, DOMRect>());
+  useLayoutEffect(() => {
+    for (const [node, from] of oldPositions.current) {
+      if (!node.isConnected) continue;
+      node.getAnimations().forEach(a => a.cancel());
+      const to = node.getBoundingClientRect();
+      node.animate([
+        { transform: 'translate(' + (from.x-to.x) + 'px,' + (from.y-to.y) + 'px)' },
+        { transform: 'none' }
+      ], {duration:240, easing:'cubic-bezier(.16,1,.3,1)'});
+    }
+    oldPositions.current.clear();
+  }, [chunks]);
+
   function move(idx: number, delta: number) {
     const target = idx + delta;
     if (target < 0 || target >= chunks.length) return;
+    if (list.current && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+      for (const item of list.current.children) oldPositions.current.set(item,item.getBoundingClientRect());
+    }
     const next = [...chunks];
     [next[idx], next[target]] = [next[target], next[idx]];
     setChunks(next);
@@ -113,7 +131,7 @@ export default function MeningsbyggetPage() {
           <h2>{current.swedishMeaning}</h2>
           <p className={styles.instruction}>{current.instruction}</p>
           <p className={styles.label}>Flytta fraserna med pilarna</p>
-          <ol className={styles.chunks}>
+          <ol ref={list} className={styles.chunks}>
             {chunks.map((chunk, i) => (
               <li key={`${index}-${chunk}`}>
                 <span className={styles.position}>{String(i + 1).padStart(2, '0')}</span>

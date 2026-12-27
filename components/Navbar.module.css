@@ -339,7 +339,7 @@
 .navbar[data-home] .progressLink span {display:grid;place-items:center;width:30px;height:30px;background:var(--brand);border-radius:50%;color:white;transition:rotate .22s}
 .navbar[data-home] .progressLink:hover span {rotate:45deg}
 .navbar[data-home] .searchBtn {padding:0;min-width:30px;border:0;color:white}
-.navbar[data-home] .dropdownMenu {background:white;border:none;border-radius:18px;box-shadow:0 14px 40px #0002;top:calc(100% + 1px)}
+.navbar[data-home] .dropdownMenu {background:white;border:none;border-radius:18px;box-shadow:0 14px 40px #0002;top:100%}
 .navbar[data-home] .dropdownMenu a {color:#111;font-size:15px}
 .navbar[data-home] .dropdownMenu::before {border-radius:12px}
 .navbar[data-home] :focus-visible {outline-color:#8290ff}

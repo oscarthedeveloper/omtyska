@@ -25,11 +25,9 @@ export default function Footer() {
     {
       title: '03 / Öva & repetera',
       items: [
-        ...[
-          {label:'Lärstigen',href:'/larstig'},
-          {label:'Alla övningar',href:'/ovningar'},
-          {label:'Repetition',href:'/repetition'},
-        ],
+        {label:'Lärstigen',href:'/larstig'},
+        {label:'Alla övningar',href:'/ovningar'},
+        {label:'Repetition',href:'/repetition'},
         {label: 'Mina framsteg', href: '/framsteg'},
         ...siteConfig.tools.map(tool => ({label: tool.title, href: tool.href})),
       ],
@@ -45,7 +43,6 @@ export default function Footer() {
   ];
   return (
     <footer className={styles.footer}>
-      {/* Full-Width Ice-Blue Horizontal Frame Band with Dotted Intersection Ticks */}
       <div className={styles.blueBarBottom} aria-hidden="true">
         <span className={styles.barTickCol} />
         <span className={styles.barTickColInner} />
@@ -54,7 +51,6 @@ export default function Footer() {
         <span className={styles.barTickColRight} />
       </div>
 
-      {/* Full-Width Typewriter Colophon & Directory on the Celadon Grid */}
       <div className={styles.colophonWrap}>
         <div className={styles.inner}>
           <div className={styles.grid}>

@@ -52,3 +52,6 @@
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation-delay:0s !important; transition-delay:0s !important }
 }
+
+/* Keep the viewport as the scroll container for the home chapter headings. */
+body:has(header[data-home]) { overflow-x:clip }

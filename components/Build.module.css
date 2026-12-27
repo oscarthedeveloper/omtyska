@@ -55,3 +55,4 @@
   .build b { font-size:10px }
   .build [data-cursor]:first-of-type b { left:auto;right:12px;border-radius:6px 0 6px 6px }
 }
+.build [data-cursor] b { white-space:nowrap; top:23px }

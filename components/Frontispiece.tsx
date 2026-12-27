@@ -38,9 +38,20 @@ export default function Frontispiece() {
     const speed = mobile ? .83 : 1;
     const ease = 'cubic-bezier(.22,.72,.24,1)';
     function play(node: Element, frames: Keyframe[], delay: number, duration: number, easing = ease) {
-      animations.push(node.animate(frames, {
-        duration: duration * speed, delay: delay * speed, fill: 'both', easing
-      }));
+      const timing = {duration: duration * speed, delay: delay * speed, fill: 'both' as const, easing};
+      animations.push(node.animate(frames, timing));
+      // Keep the label in the hero even when the pointer traces an outside edge.
+      const label = node.querySelector<HTMLElement>(':scope > b');
+      if (label && node.hasAttribute('data-cursor')) {
+        const left = label.offsetLeft;
+        const width = label.offsetWidth;
+        const offsets = frames.map(({ transform, offset, easing }) => {
+          const x = new DOMMatrix(String(transform)).m41 + left;
+          const dx = Math.max(6 - x, Math.min(0, origin.width - 6 - width - x));
+          return { transform:'translateX('+dx+'px)', offset, easing };
+        });
+        animations.push(label.animate(offsets, timing));
+      }
     }
     function finish() {
       stop();

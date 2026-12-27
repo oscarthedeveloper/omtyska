@@ -320,3 +320,38 @@
 @media(prefers-reduced-motion:reduce) {
   .searchBtn:is(:hover,:focus-visible) svg { transform:none }
 }
+
+.navbar[data-home] {
+  --font-sans:'Schibsted',Arial,sans-serif;
+  --brand:#2b3dff;
+  position:fixed;inset:16px 0 auto;margin:auto;width:max-content;max-width:calc(100% - 24px);
+  border:0;border-radius:34px;background:rgb(14 14 18 / .94);color:white;
+  box-shadow:0 8px 26px #0001;
+}
+.navbar[data-home] .inner {padding:8px 8px 8px 24px;min-height:60px;gap:26px}
+.navbar[data-home] .brand {color:white;font:800 23px/1 var(--font-sans);letter-spacing:-.055em}
+.navbar[data-home] .brandTag,.navbar[data-home] .progressLink[href='/repetition'] {display:none}
+.navbar[data-home] .links {gap:27px}
+.navbar[data-home] .link {color:#ebebed;font:500 15px/18px var(--font-sans);letter-spacing:-.01em}
+.navbar[data-home] .link:hover {color:white}
+.navbar[data-home] .actions {gap:12px}
+.navbar[data-home] .progressLink {display:flex;align-items:center;gap:14px;padding:7px 7px 7px 20px;border-radius:40px;background:white;color:#0e0e12;font:600 15px/1 var(--font-sans);text-decoration:none}
+.navbar[data-home] .progressLink span {display:grid;place-items:center;width:30px;height:30px;background:var(--brand);border-radius:50%;color:white;transition:rotate .22s}
+.navbar[data-home] .progressLink:hover span {rotate:45deg}
+.navbar[data-home] .searchBtn {padding:0;min-width:30px;border:0;color:white}
+.navbar[data-home] .dropdownMenu {background:white;border:none;border-radius:18px;box-shadow:0 14px 40px #0002;top:calc(100% + 1px)}
+.navbar[data-home] .dropdownMenu a {color:#111;font-size:15px}
+.navbar[data-home] .dropdownMenu::before {border-radius:12px}
+.navbar[data-home] :focus-visible {outline-color:#8290ff}
+@media(max-width:900px){
+  .navbar[data-home]{width:calc(100% - 24px);top:12px}
+  .navbar[data-home]:has(.mobile){border-radius:30px 30px 0 0;background:#19191e}
+  .navbar[data-home] .inner{min-height:64px;height:64px;padding:10px 10px 10px 20px}
+  .navbar[data-home] .progressLink{display:none}
+  .navbar[data-home] .toggle{border:0;border-radius:50%;background:white;color:#111;line-height:1;min-width:40px;min-height:40px;padding:0}
+  .navbar[data-home] .mobile{position:absolute;inset:100% 0 auto!important;height:auto!important;max-height:calc(100dvh - 92px)!important;background:#19191e;border:0;border-radius:0 0 30px 30px;padding:4px 20px 24px}
+  .navbar[data-home] .mobileHeading{color:#a7a7ac}
+  .navbar[data-home] .mobileLink{font:500 23px/1.1 var(--font-sans);letter-spacing:-.045em;color:#eee;border:0;padding:6px 0}
+  .navbar[data-home] .mobileLink:nth-child(-n+4){font-size:36px}
+  .navbar[data-home] .mobileLink:hover{background:none;color:white}
+}

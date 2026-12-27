@@ -9,14 +9,16 @@
 @media (prefers-reduced-motion:no-preference) {
   :global(html[data-intro]) .build { display:block }
   :global(html[data-intro]) .build ~ div h1,
-  :global(html[data-intro]) .build ~ div figure,
-  :global(html[data-intro]) .build ~ nav > a {
+  :global(html[data-intro]) .build ~ figure,
+  :global(html[data-intro]) .build ~ [data-wordmark],
+  :global(html[data-intro]) .build ~ * [data-part],
+  :global(html[data-intro]) .build ~ [data-part] {
     clip-path:inset(0 100% 0 0);
   }
 }
 .build [data-cursor] {
   position:absolute; top:0; left:0; opacity:0;
-  color:var(--brand); will-change:transform;
+  color:#17216c; will-change:transform;
 }
 .build [data-cursor]:nth-last-child(2) { color:#9c4529 }
 .build [data-cursor]:last-child { color:#126459 }
@@ -28,7 +30,7 @@
 .build b span { color:white }
 .build [data-cursor]:not(:first-of-type) b { left:auto;right:13px;border-radius:6px 0 6px 6px }
 .build [data-frame] {
-  position:absolute; opacity:0; border:1px dashed var(--brand);
+  position:absolute; opacity:0; border:1px dashed white;
   background:linear-gradient(135deg,#2544b80d,transparent);
 }
 .build [data-frame]::after {
@@ -38,13 +40,13 @@
 }
 .scan {
   position:absolute;inset:0;
-  background:linear-gradient(#2544b815 1px,transparent 1px),linear-gradient(90deg,#2544b815 1px,transparent 1px);
+  background:linear-gradient(#ffffff35 1px,transparent 1px),linear-gradient(90deg,#ffffff35 1px,transparent 1px);
   background-size:24px 24px;
   animation:grid 1900ms ease-out both;
 }
 .scan::before {
   content:'';position:absolute;inset:0;border-bottom:1px solid var(--brand);
-  background:linear-gradient(transparent 93%,#2544b815);
+  background:linear-gradient(transparent 93%,#ffffff35);
   animation:sweep 850ms ease-out both;
 }
 @keyframes grid { 0%,100% {opacity:0} 14%,45% {opacity:1} }

@@ -80,11 +80,11 @@ export default function Navbar() {
 
   return (
     <>
-      <header ref={navRef} className={styles.navbar}>
+      <header data-home={pathname === '/' || undefined} ref={navRef} className={styles.navbar}>
         <div ref={innerRef} className={styles.inner}>
           <div className={styles.left}>
             <Link href="/" className={styles.brand}>
-              <span><span className={styles.brandName}>omtyska.se</span><span className={styles.brandTag}>Språk · Bildning · Kultur</span></span>
+              <span><span className={styles.brandName}>{pathname === '/' ? 'omtyska' : 'omtyska.se'}</span><span className={styles.brandTag}>Språk · Bildning · Kultur</span></span>
             </Link>
 
             <nav ref={track} data-track="line" className={styles.links} aria-label="Huvudmeny">
@@ -188,7 +188,7 @@ export default function Navbar() {
               href="/framsteg"
               className={pathname === '/framsteg' ? styles.progressLinkActive : styles.progressLink}
             >
-              Framsteg
+              Framsteg{pathname === '/' && <span aria-hidden="true">↗</span>}
             </Link>
 
             <Link

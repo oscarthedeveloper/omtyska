@@ -7,6 +7,22 @@ export default function Frontispiece() {
   const layer = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
+    const portal = layer.current?.parentElement;
+    const word = portal?.querySelector<HTMLElement>('[data-wordmark]');
+    if (!portal || !word) return;
+    function fit() {
+      if (!portal || !word) return;
+      const margin = parseFloat(getComputedStyle(word).left) + parseFloat(getComputedStyle(word).fontSize)*.045;
+      word.style.transform = 'scaleX(' + (portal.clientWidth-2*margin)/word.offsetWidth + ')';
+    }
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(word);
+    observer.observe(portal);
+    return () => observer.disconnect();
+  }, []);
+
+  useLayoutEffect(() => {
     const html = document.documentElement;
     const overlay = layer.current;
     const portal = overlay?.parentElement;
@@ -40,12 +56,12 @@ export default function Frontispiece() {
       window.addEventListener(event, finish, { once:true, passive:true, signal:events.signal });
     }
     reduce.addEventListener('change', finish, {signal:events.signal});
-    // Measure the real heading, engraving and navigation. The pointer labels
+    // Measure the real heading, photograph and navigation. The pointer labels
     // are decorative and never duplicate the lesson text or intercept input.
     const title = portal.querySelector('h1')!;
     const emphasis = title.querySelector('em')!;
     const image = portal.querySelector('figure')!;
-    const cards = Array.from(portal.querySelectorAll('nav > a'));
+    const cards = Array.from(portal.querySelectorAll('[data-part]')).filter(card => card.getClientRects().length);
     const cursors = overlay.querySelectorAll('[data-cursor]');
     function point(node: Element, u: number, v: number) {
       const r = node.getBoundingClientRect();
@@ -95,14 +111,19 @@ export default function Frontispiece() {
       {transform:point(image,.85,.82),opacity:1,offset:.8},
       {opacity:0,transform:point(image,.86,.92)}
     ],560,1270);
+    play(portal.querySelector('[data-wordmark]')!, [
+      { clipPath:'inset(0 100% 0 0)', translate:'0 12%' },
+      { clipPath:'inset(0 -10% -30% -10%)', translate:'0 0' }
+    ], 1490, 900);
+    play(portal.querySelector('h1 + p')!, [{opacity:0},{opacity:1}],610,380);
     const route: Keyframe[] = [];
     cards.forEach((card,i) => {
       const start = 470+i*390;
       trace(card,start,620,i+1);
       play(card,[{clipPath:'inset(0 100% 100% 0)'},{clipPath:'inset(0)'}],start,410);
-      play(card.lastElementChild!,[{opacity:0,translate:'0 5px'},{opacity:1,translate:'0 0'}],start+220,320);
-      route.push({transform:point(card,.02,.02),opacity:i?1:0,offset:i*.24},
-                 {transform:point(card,.87,.8),opacity:1,offset:i*.24+.17});
+      if (card.lastElementChild) play(card.lastElementChild,[{opacity:0,translate:'0 5px'},{opacity:1,translate:'0 0'}],start+220,320);
+      route.push({transform:point(card,.02,.02),opacity:i?1:0,offset:i/cards.length},
+                 {transform:point(card,.87,.8),opacity:1,offset:(i+.72)/cards.length});
     });
     if (cards.length) {
       route.push({opacity:0,transform:point(cards[cards.length-1],.92,.88)});
@@ -157,7 +178,7 @@ export default function Frontispiece() {
     <div className={styles.build} ref={layer} aria-hidden="true">
       <div className={styles.scan} />
       {Array.from({length:5}, (_,i) => <i data-frame="" key={i} />)}
-      {['Typografi','Gravyr','Register'].map(label => (
+      {['Typografi','Fotografi','Navigering'].map(label => (
         <span key={label} data-cursor="">
           <svg width="20" height="23" viewBox="0 0 20 23" fill="currentColor">
             <path d="M1 1L18 13L10 14L6 21Z" stroke="#fff" strokeWidth="1.25" strokeLinejoin="round" />

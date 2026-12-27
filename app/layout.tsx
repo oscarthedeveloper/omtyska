@@ -64,7 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{if(location.pathname==='/'&&!location.hash&&!sessionStorage.getItem('ot:intro')){document.documentElement.dataset.intro='yes';sessionStorage.setItem('ot:intro','1')} }catch(e){}try{var m=localStorage.getItem('omtyska_grammar_mode');if(m==='rigoros'){document.documentElement.setAttribute('data-grammar-mode','rigoros');}}catch(e){}})();`,
+            __html: `(function(){try{if(location.pathname==='/'&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&(!sessionStorage.getItem('ot:build:1')||new URLSearchParams(location.search).get('intro')==='1')){document.documentElement.dataset.intro='yes';sessionStorage.setItem('ot:build:1','1');setTimeout(function(){document.documentElement.removeAttribute('data-intro')},4500)} }catch(e){}try{var m=localStorage.getItem('omtyska_grammar_mode');if(m==='rigoros'){document.documentElement.setAttribute('data-grammar-mode','rigoros');}}catch(e){}})();`,
           }}
         />
       </head>

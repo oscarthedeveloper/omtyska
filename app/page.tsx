@@ -20,8 +20,8 @@ const ENTRIES = [
 export default function Home() {
   const count = getAllDocs('docs').length + getAllDocs('mer').length;
   return <main className={styles.page}>
-    <Frontispiece />
     <section data-portal="" className={styles.portal} aria-labelledby="portal-title">
+      <Frontispiece />
       <div data-plate="" className={styles.frontispiece}>
         <div className={styles.intro}><h1 id="portal-title">Allt<br /><em>om tyska</em></h1></div>
         <figure className={styles.plate}><Image src="/images/brand/wagner.png" alt="Porträtt av Richard Wagner i gravyrstil." width={1254} height={1254} priority sizes="(max-width: 760px) 80vw, 40vw" /><figcaption>Fig. I / Språk & bildning</figcaption></figure>

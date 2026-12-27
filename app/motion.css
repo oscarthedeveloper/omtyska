@@ -55,3 +55,6 @@
 
 /* Keep the viewport as the scroll container for the home chapter headings. */
 body:has(header[data-home]) { overflow-x:clip }
+
+/* The floating header overlays the photograph only on the landing page. */
+body:has(header[data-floating]:not([data-home])) #innehall { padding-top: 88px }

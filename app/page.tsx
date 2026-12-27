@@ -31,14 +31,6 @@ export default function Home() {
         <p>{ENTRIES[0].text}</p>
         <Link data-part="" className={styles.pill} href="/grammatik">Utforska grammatikan <span>↗</span></Link>
       </div>
-      <aside className={styles.tags}>
-        <Link data-part="" href="/grammatik">{count} genomgångar</Link>
-        <Link data-part="" href="/larstig"><i /> Lärstigen · 54 steg</Link>
-      </aside>
-      <a data-part="" href="/?intro=1" className={styles.replay} aria-label="Spela om Agentic Build">
-        <Image src="/images/brand/wagner.png" alt="" width={300} height={300} />
-        <span>▶ Agentic Build</span>
-      </a>
       <div data-wordmark="" aria-hidden="true" className={styles.word}>omtyska</div>
     </section>
     <nav aria-label="Fyra ingångar till Om Tyska" className={styles.entries}>
@@ -49,7 +41,7 @@ export default function Home() {
     </nav>
     <section className={styles.register} aria-labelledby="register-title">
       <div><small>I / Språkets delar</small>
-        <h2 id="register-title">En grammatika att återvända till.</h2>
+        <h2 id="register-title">En grammatika med mer än vad du behöver</h2>
         <p>{count} genomgångar. Från grunder till fördjupning.</p>
         <Link className={styles.pill} href="/grammatik">Hela innehållsförteckningen <span>↗</span></Link>
       </div>

@@ -15,7 +15,6 @@ const pagePaths = [
   '/tabellpusslet',
   '/meningsbygget',
   '/blog',
-  '/kontakt',
   '/tack',
 ];
 

@@ -37,7 +37,6 @@ export default function Footer() {
       items: [
         {label: 'Startsida', href: '/'},
         {label: 'Blogg – språkliga anteckningar', href: '/blog'},
-        {label: 'Kontakt', href: '/kontakt'},
       ],
     },
   ];
@@ -68,7 +67,6 @@ export default function Footer() {
                 {col.title.startsWith('04') && <>
                     <li><a className={styles.link} href="https://grammis.ids-mannheim.de/">IDS grammis ↗</a></li>
                     <li><a className={styles.link} href="https://www.rechtschreibrat.com/">Rat für deutsche Rechtschreibung ↗</a></li>
-                    <li><a className={styles.link} href="https://oscarohrn.com/">oscarohrn.com ↗</a></li>
                   </>}
                 </ul>
               </div>

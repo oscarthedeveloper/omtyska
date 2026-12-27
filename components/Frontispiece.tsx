@@ -138,7 +138,7 @@ export default function Frontispiece() {
     });
     if (cards.length) {
       route.push({opacity:0,transform:point(cards[cards.length-1],.92,.88)});
-      play(cursors[2],route,440,1940);
+      play(cursors[2],route,440,780);
     }
     return dispose;
   }, []);
@@ -188,7 +188,7 @@ export default function Frontispiece() {
   return (
     <div className={styles.build} ref={layer} aria-hidden="true">
       <div className={styles.scan} />
-      {Array.from({length:5}, (_,i) => <i data-frame="" key={i} />)}
+      {Array.from({length:2}, (_,i) => <i data-frame="" key={i} />)}
       {['Typografi','Fotografi','Navigering'].map(label => (
         <span key={label} data-cursor="">
           <svg width="20" height="23" viewBox="0 0 20 23" fill="currentColor">

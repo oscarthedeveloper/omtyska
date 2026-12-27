@@ -80,11 +80,11 @@ export default function Navbar() {
 
   return (
     <>
-      <header data-home={pathname === '/' || undefined} ref={navRef} className={styles.navbar}>
+      <header data-floating="" data-home={pathname === '/' || undefined} ref={navRef} className={styles.navbar}>
         <div ref={innerRef} className={styles.inner}>
           <div className={styles.left}>
             <Link href="/" className={styles.brand}>
-              <span><span className={styles.brandName}>{pathname === '/' ? 'omtyska' : 'omtyska.se'}</span><span className={styles.brandTag}>Språk · Bildning · Kultur</span></span>
+              <span><span className={styles.brandName}>omtyska</span></span>
             </Link>
 
             <nav ref={track} data-track="line" className={styles.links} aria-label="Huvudmeny">
@@ -144,9 +144,6 @@ export default function Navbar() {
                         onClick={() => setToolsOpen(false)}
                       >
                         <strong>{tool.title}</strong>
-                        <span style={{ display: 'block', fontSize: '0.8125rem', color: '#666', marginTop: 2 }}>
-                          {tool.tag}
-                        </span>
                       </Link>
                     ))}
                   </div>
@@ -186,16 +183,10 @@ export default function Navbar() {
 
             <Link
               href="/framsteg"
-              className={pathname === '/framsteg' ? styles.progressLinkActive : styles.progressLink}
+              className={styles.progressLink}
+              aria-current={pathname === '/framsteg' ? 'page' : undefined}
             >
-              Framsteg{pathname === '/' && <span aria-hidden="true">↗</span>}
-            </Link>
-
-            <Link
-              href="/repetition"
-              className={pathname === '/repetition' ? styles.progressLinkActive : styles.progressLink}
-            >
-              Repetition
+              Framsteg<span aria-hidden="true">↗</span>
             </Link>
 
             <button
@@ -234,7 +225,7 @@ export default function Navbar() {
               className={styles.mobileLink}
               onClick={() => setMobileMenuOpen(false)}
             >
-              Lärstigen (54 steg)
+              Lärstigen
             </Link>
             <Link
               href="/blog"
@@ -253,7 +244,7 @@ export default function Navbar() {
                 className={styles.mobileLink}
                 onClick={() => setMobileMenuOpen(false)}
               >
-                {tool.title} ({tool.tag})
+                {tool.title}
               </Link>
             ))}
 

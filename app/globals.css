@@ -535,12 +535,12 @@ body:has(header[data-floating]:not([data-home])) {
 .mdxContent pre strong { color: var(--brand); font-weight: 700; }
 
 /* Hidden on body creates a second scroll container and traps both sticky menus. */
-body:has(#lesson-menu) {
+body:has(#lesson-menu, #texten > aside) {
   overflow-x: clip;
   --lesson-inset: 96px;
   --lesson-height: calc(100dvh - var(--lesson-inset) - 20px);
 }
-body:has(#lesson-menu) .anchorHeading {
+body:has(#lesson-menu, #texten > aside) .anchorHeading {
   /* The document already reserves space for the floating navbar. */
   scroll-margin-top: 0;
 }

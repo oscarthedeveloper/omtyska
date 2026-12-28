@@ -1,3 +1,4 @@
+import Emphasis from '@/components/mdx/Emphasis';
 import Link from 'next/link';
 import registry from '@/data/registry.json';
 import styles from './GrammarLab.module.css';
@@ -11,7 +12,7 @@ function resolveLesson(reference:LessonReference) {
 }
 export function LessonIntro({goals,objectives,prerequisites=[],situation}:{goals?:string[];objectives?:string[];prerequisites?:LessonReference[];situation?:string}){
  const learningGoals=goals||objectives||[];
- return <aside className={styles.intro} aria-label="Det här lär du dig"><p className="eyebrow">Det här lär du dig</p>{situation?<p className={styles.situation}>{situation}</p>:null}{learningGoals.length?<ul>{learningGoals.map(goal=><li key={goal}>{goal}</li>)}</ul>:null}{prerequisites.length?<p><strong>Bra att kunna före: </strong>{prerequisites.map((reference,i)=>{const l=resolveLesson(reference);return <span key={`${l.href||l.label}-${i}`}>{i?' · ':''}{l.href?<Link href={l.href}>{l.label}</Link>:l.label}</span>;})}</p>:null}</aside>;
+ return <aside className={styles.intro} aria-label="Det här lär du dig"><p className="eyebrow">Det här lär du dig</p>{situation?<p className={styles.situation}><Emphasis text={situation} /></p>:null}{learningGoals.length?<ul>{learningGoals.map(goal=><li key={goal}><Emphasis text={goal} /></li>)}</ul>:null}{prerequisites.length?<p><strong>Bra att kunna före: </strong>{prerequisites.map((reference,i)=>{const l=resolveLesson(reference);return <span key={`${l.href||l.label}-${i}`}>{i?' · ':''}{l.href?<Link href={l.href}>{l.label}</Link>:l.label}</span>;})}</p>:null}</aside>;
 }
 export function RelatedLessons({links,lessons}:{links?:LessonReference[];lessons?:LessonReference[]}){
  const items=links||lessons||[];

@@ -17,3 +17,20 @@ test('rejects computed props, spread props and inline expressions', async () => 
     await assert.rejects(render(input), /literal lesson data|unsupported/);
   }
 });
+
+test('renders Swedish notices while preserving the original title and body', async () => {
+  for (const kind of ['NOTE', 'WARNING', 'TIP', 'CAUTION', 'IMPORTANT', 'CRITICAL']) {
+    const js = String(await render(`> [!${kind}] Rubrik\n> Innehåll`));
+    assert.doesNotMatch(js, /\[!/);
+    assert.match(js, /data-notice/);
+    assert.match(js, /Rubrik/);
+    assert.match(js, /Innehåll/);
+  }
+});
+
+test('formats punctuation but preserves linguistic asterisks', async () => {
+  const js = String(await render("Ich weiß**, dass** du kommst. \\*Falsch"));
+  assert.match(js, /strong/);
+  assert.doesNotMatch(js, /\*\*/);
+  assert.match(js, /\*Falsch/);
+});

@@ -1,3 +1,4 @@
+import Emphasis from './Emphasis';
 import Link from 'next/link';
 import type { AnchorHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
 import { LessonIntro, RelatedLessons } from './LessonGuide';
@@ -63,6 +64,10 @@ export const mdxComponents = {
   MiniQuiz,
   Highlight,
   a: Anchor,
+  code: ({ children, ...props }: HTMLAttributes<HTMLElement>) => (
+    <code {...props}>{typeof children === 'string' && !props.className
+      ? <Emphasis text={children} /> : children}</code>
+  ),
   h2: heading('h2'),
   h3: heading('h3'),
   h4: heading('h4'),

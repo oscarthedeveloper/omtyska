@@ -1,125 +1,98 @@
+.sidebar, .mobileToggle {
+  background: rgb(14 14 18 / .94);
+  color: white;
+  border: 0;
+  box-shadow: 0 8px 26px #0001;
+  font-family: var(--font-sans);
+}
 .sidebar {
   position: sticky;
-  top: calc(var(--navbar-height) + var(--s-lg));
-  align-self: start;
-  max-height: calc(100vh - var(--navbar-height) - var(--s-xl));
+  top: 96px;
+  min-width: 0;
+  max-height: calc(100dvh - 116px);
   overflow-y: auto;
-  padding-right: var(--s-md);
-  border-right: 1px solid var(--hairline);
+  scrollbar-width: thin;
+  scrollbar-color: #777780 transparent;
+  padding: 18px 8px;
+  border-radius: 24px;
+  overflow-wrap: anywhere;
+  scroll-padding: 16px;
 }
-
 .heading {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: .9375rem;
   font-weight: 600;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin: 0 0 var(--s-sm);
-  padding: 0 10px;
+  letter-spacing: -.025em;
+  margin: 0 8px 18px;
 }
-
-.root,
-.nested {
+.root, .nested {
+  display: grid;
+  gap: 3px;
   list-style: none;
-  margin: 0;
   padding: 0;
-}
-
-.root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-lg);
-}
-
-.nested {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-top: var(--s-xs);
-}
-
-.category {
   margin: 0;
 }
-
+.root > .category + .category {
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid #ffffff21;
+}
 .categoryLabel {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.09em;
+  font: 500 .6875rem/1.4 var(--font-sans);
+  letter-spacing: .06em;
   text-transform: uppercase;
-  color: var(--muted);
-  margin: 0 0 var(--s-xs);
-  padding: 0 10px;
+  color: #bfbfc8;
+  margin: 0 9px 5px;
 }
-
 .category .category {
-  margin-top: var(--s-md);
-  padding-left: 10px;
-  border-left: 1px solid var(--hairline);
+  margin: 10px 0 0 6px;
+  padding-left: 4px;
+  border-left: 1px solid #ffffff26;
 }
-
-.link,
-.linkActive {
+.link, .linkActive {
   display: block;
-  font-size: 0.9375rem;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 1.35;
-  padding: 7px 10px;
-  border-radius: var(--r-sm);
-  text-decoration: none;
-  color: var(--ink);
-}
-
-.link:hover,
-.linkActive:hover {
-  background: var(--surface-soft);
+  border-radius: 16px;
+  color: #ebebed;
+  padding: 8px 10px;
+  font: 500 .84375rem/1.35 var(--font-sans);
+  letter-spacing: -.01em;
   text-decoration: none;
 }
-
-.linkActive {
-  font-weight: 600;
-  background: var(--surface-soft);
+.sidebar a:hover, .sidebar a:focus-visible {
+  color: white;
+  background: #ffffff19;
+  text-decoration: none;
 }
-
-.mobileToggle {
-  display: none;
+.sidebar a:focus-visible { outline: 2px solid white; }
+.sidebar .linkActive, .sidebar .linkActive:hover {
+  background: #2b3dff;
+  color: white;
 }
-
+@media (prefers-reduced-motion: no-preference) {
+  .link { transition: background-color .18s, color .18s; }
+}
+.mobileToggle { display: none; }
 @media (max-width: 996px) {
   .mobileToggle {
     display: inline-flex;
     align-items: center;
-    background: var(--surface-soft);
-    border: 0;
-    border-radius: var(--r-pill);
-    font-family: var(--font-sans);
-    font-size: 0.9375rem;
+    justify-self: start;
+    border-radius: 32px;
+    font-size: .9375rem;
     font-weight: 500;
-    color: var(--ink);
     padding: 10px 20px;
     min-height: 44px;
     cursor: pointer;
-    margin-bottom: var(--s-md);
+    margin-bottom: 12px;
   }
-
   .sidebar {
     display: none;
     position: static;
-    max-height: none;
-    border-right: 0;
-    border-bottom: 1px solid var(--hairline);
-    padding: 0 0 var(--s-lg);
-    margin-bottom: var(--s-lg);
+    max-height: 60dvh;
+    margin-bottom: 20px;
   }
-
-  .sidebarOpen {
-    display: block;
-  }
+  .sidebarOpen { display: block; }
+  .link, .linkActive { padding: 12px; font-size: .9375rem; }
 }
-
-.heading, .categoryLabel { color:var(--brand); font-size:.625rem; }
-.link, .linkActive { font-size:.8125rem; letter-spacing:0; padding:8px 10px; }
-.linkActive { color:var(--brand); border-left:2px solid var(--brand); background:var(--surface-soft); }
+@media (max-width: 700px) {
+  .sidebar { margin-inline: 18px; }
+}

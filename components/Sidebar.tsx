@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { SidebarNode } from '@/lib/types';
 import { useGrammarMode } from '@/lib/grammar-mode';
 import styles from './Sidebar.module.css';
@@ -65,6 +65,20 @@ export default function Sidebar({
 }) {
   const [open, setOpen] = useState(false);
   const [mode] = useGrammarMode();
+  const pathname = usePathname();
+  const menu = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const panel = menu.current;
+    const link = panel?.querySelector('[aria-current="page"]');
+    if (!panel || !link || !panel.clientHeight) return;
+    const { top, bottom } = link.getBoundingClientRect();
+    const bounds = panel.getBoundingClientRect();
+    if (top < bounds.top || bottom > bounds.bottom) {
+      panel.scrollTop += top - bounds.top - panel.clientHeight / 2;
+    }
+  }, [pathname, mode, open]);
+
   const visibleNodes = filterNodes(nodes, mode);
 
   return (
@@ -72,12 +86,15 @@ export default function Sidebar({
       <button
         type="button"
         className={styles.mobileToggle}
+        aria-controls="lesson-menu"
         aria-expanded={open}
         onClick={() => setOpen(v => !v)}
       >
         {open ? 'Dölj ämnesmeny' : 'Visa ämnesmeny ▾'}
       </button>
       <nav
+        ref={menu}
+        id="lesson-menu"
         className={`${styles.sidebar} ${open ? styles.sidebarOpen : ''}`}
         aria-label={heading ?? 'Grammatikens innehåll'}
       >

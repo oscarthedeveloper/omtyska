@@ -493,3 +493,43 @@ button, input, select, textarea { font-family: var(--font-sans); }
 
 /* Publication families set their own heading and paper treatments. */
 :root{--paper:#fff;--rule:#a9b6d7}
+
+@font-face {
+  font-family: Newsreader;
+  src: url('/fonts/newsreader/roman.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Newsreader;
+  src: url('/fonts/newsreader/italic.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/fonts/ibm-plex-sans/roman.woff2') format('woff2');
+  font-weight: 100 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/fonts/ibm-plex-sans/italic.woff2') format('woff2');
+  font-weight: 100 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+body:has(header[data-floating]:not([data-home])) {
+  --font-serif: Newsreader, Georgia, serif;
+  --font-sans: 'IBM Plex Sans', Arial, sans-serif;
+}
+
+.mdxContent blockquote[data-notice] > p:first-child {
+  font: 600 .875rem/1.4 var(--font-sans);
+  color: var(--brand);
+  margin: 0 0 .4rem;
+}
+.mdxContent blockquote[data-notice] > p:last-child { margin-bottom: 0; }
+.mdxContent pre strong { color: var(--brand); font-weight: 700; }

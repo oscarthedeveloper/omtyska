@@ -1,6 +1,7 @@
 'use client';
 
 import AnimatedNumber from '@/components/AnimatedNumber';
+import Emphasis, { plainAnswer } from '@/components/mdx/Emphasis';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useId, useState } from 'react';
@@ -58,7 +59,7 @@ export default function MiniQuiz({
         sourceType: 'quiz',
         lessonId: lessonId || step?.id,
         prompt: question.prompt,
-        targetAnswer: question.options[question.answer],
+        targetAnswer: plainAnswer(question.options[question.answer]),
         explanation: question.feedback?.[optionIndex] || question.explanation,
       });
     }
@@ -148,9 +149,9 @@ export default function MiniQuiz({
         </p>
       </div>
 
-      {question.context && <p className={styles.context}>💡 {question.context}</p>}
+      {question.context && <p className={styles.context}>💡 <Emphasis text={question.context} /></p>}
 
-      <h3 className={styles.prompt}>{question.prompt}</h3>
+      <h3 className={styles.prompt}><Emphasis text={question.prompt} /></h3>
 
       <div className={styles.options} role="radiogroup" aria-label="Svarsalternativ">
         {question.options.map((option, optIdx) => {
@@ -176,7 +177,7 @@ export default function MiniQuiz({
               role="radio"
             >
               <span className={styles.optionLetter}>{letter}</span>
-              <span lang="de">{option}</span>
+              <span lang="de"><Emphasis text={option} /></span>
             </button>
           );
         })}
@@ -192,9 +193,7 @@ export default function MiniQuiz({
             {isCorrect ? '✅ Helt rätt!' : '⚠️ Inte riktigt rätt:'}
           </p>
           <p lang="sv">
-            {question.feedback && question.feedback[selected]
-              ? question.feedback[selected]
-              : question.explanation}
+            <Emphasis text={question.feedback?.[selected] || question.explanation} />
           </p>
           <div style={{ marginTop: '0.75rem' }}>
             <button type="button" className="pillButton pillButton--primary" onClick={next}>

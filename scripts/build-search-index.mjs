@@ -39,6 +39,7 @@ function toPlainText(body) {
     .replace(/\{\/\*[\s\S]*?\*\/\}/g, ' ')
     .replace(/\{[^{}]*\}/g, ' ')
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\[![A-Z]+\]/g, ' ')
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/[*_`>|]/g, ' ')
     .replace(/&nbsp;/g, ' ')
@@ -58,7 +59,8 @@ function headingsOf(body) {
     if (inFence) continue;
     const m = line.match(/^(#{2,3})\s+(.*)$/);
     if (m) {
-      const text = m[2].replace(/<[^<>]*>/g, '').replace(/[*_`]/g, '').trim();
+      const text = m[2].replace(/<[^<>]*>/g, '').replace(/\\\*/g, '\u0000')
+        .replace(/[*_`]/g, '').replace(/\u0000/g, '*').trim();
       if (text) out.push(text);
     }
   }

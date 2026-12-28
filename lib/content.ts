@@ -66,7 +66,9 @@ function headingText(raw: string): string {
     .replace(/<[^<>]*>/g, '')
     .replace(/`([^`]*)`/g, '$1')
     .replace(/\*\*([^*]*)\*\*/g, '$1')
+    .replace(/\\\*/g, '\u0000')
     .replace(/\*([^*]*)\*/g, '$1')
+    .replace(/\u0000/g, '*')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .trim();
 }

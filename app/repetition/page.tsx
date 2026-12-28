@@ -1,5 +1,6 @@
 'use client';
 
+import Emphasis, { plainAnswer } from '@/components/mdx/Emphasis';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { getDueRepetitionItems, getRepetitionItems, recordRepetitionReview } from '@/lib/storage';
@@ -28,7 +29,7 @@ export default function RepetitionPage() {
   function handleCheck() {
     if (!items[currentIndex]) return;
     const current = items[currentIndex];
-    const res = gradeGermanAnswer(inputAnswer, current.targetAnswer, {
+    const res = gradeGermanAnswer(inputAnswer, plainAnswer(current.targetAnswer), {
       acceptableAlternatives: current.acceptableAlternatives,
     });
 
@@ -124,7 +125,7 @@ export default function RepetitionPage() {
           </div>
 
           <h3 style={{ fontSize: '1.35rem', margin: '0 0 1rem' }}>
-            {items[currentIndex].prompt}
+            <Emphasis text={items[currentIndex].prompt} />
           </h3>
 
           <div style={{ display: 'flex', gap: '8px', marginBottom: '1rem' }}>
@@ -176,7 +177,7 @@ export default function RepetitionPage() {
               <strong>{isSuccess ? '✅ Rätt!' : '⚠️ Facit:'}</strong> {feedback}
               {items[currentIndex].explanation && (
                 <p style={{ margin: '6px 0 0', fontSize: '0.875rem' }}>
-                  💡 {items[currentIndex].explanation}
+                  💡 <Emphasis text={items[currentIndex].explanation} />
                 </p>
               )}
             </div>
